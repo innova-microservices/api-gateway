@@ -1,8 +1,28 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
+import { envs } from './config/envs.js';
+import { Logger, ValidationPipe } from '@nestjs/common';
+
 
 async function bootstrap() {
+
+    const logger = new Logger('API Gateway');
+    
     const app = await NestFactory.create(AppModule);
-    await app.listen(process.env.PORT ?? 3000);
+
+    app.setGlobalPrefix('api');
+
+    app.useGlobalPipes(
+        new ValidationPipe({
+            whitelist: true,
+            forbidNonWhitelisted: true,
+            transform: true,
+        })
+    )
+
+    await app.listen(envs.port);
+
+    logger.log(`API Gateway is running on port ${envs.port}`);
+
 }
 await bootstrap();
